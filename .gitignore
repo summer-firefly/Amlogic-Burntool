@@ -1,0 +1,6 @@
+# Build output
+/target/
+
+# Editor / agent workspace metadata
+/.zcode/
+.DS_Store
