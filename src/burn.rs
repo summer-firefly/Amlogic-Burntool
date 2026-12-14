@@ -27,7 +27,7 @@ pub fn run(args: BurnArgs, package: &Path) -> Result<()> {
         }
     }
 
-    let result = if args.tui && !args.plain && std::io::stdout().is_terminal() {
+    let result = if !args.plain && std::io::stdout().is_terminal() {
         crate::ui::run_tui(args, package)
     } else {
         crate::protocol::dnl::run(args, package)

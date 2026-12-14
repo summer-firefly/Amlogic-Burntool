@@ -89,11 +89,11 @@ pub struct BurnArgs {
     #[arg(short = 'k', long = "password-key", value_name = "PATH")]
     pub password_key: Option<PathBuf>,
 
-    /// Streaming terminal output (default); kept for compatibility
+    /// Use plain streaming ASCII output instead of the TUI
     #[arg(long)]
     pub plain: bool,
 
-    /// Use the full-screen TUI instead of streaming terminal output
+    /// Use the full-screen TUI (default when stdout is a TTY)
     #[arg(long)]
     pub tui: bool,
 

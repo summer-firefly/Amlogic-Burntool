@@ -1,9 +1,9 @@
 # amlburn
 
-A from-scratch Rust implementation of the Amlogic DNL USB burn flow. It
-streams stage, partition and byte-level progress directly to the terminal, with
-an optional full-screen TUI (`--tui`). The result is a single binary with no
-external runtime dependencies.
+A from-scratch Rust implementation of the Amlogic DNL USB burn flow. It uses a
+live full-screen TUI by default to show stage, partition and byte-level
+progress; a plain streaming mode is available with `--plain`. The result is a
+single binary with no external runtime dependencies.
 
 > Status: v0.1, macOS primary. DNL only. Hardware validated on SC2 with
 > `aml_upgrade_package_ab_dr.img`: dry-run through ROM/BL2/BL2E, single-partition
@@ -13,9 +13,10 @@ external runtime dependencies.
 ## Why
 
 Most burn tools output raw debug logs. `amlburn` implements the flow directly
-and provides readable stage messages, real byte-level progress, speed/ETA and a
-compact summary. Terminal output is pure ASCII and the progress bars use `#`
-and `-`, which keeps it usable on serial consoles and embedded terminals.
+and provides a live TUI with a stage grid, overall gauge, partition table,
+per-partition progress, speed/ETA and a summary. For scripts, serial consoles
+and embedded terminals, `--plain` switches to compact ASCII output with `#` /
+`-` progress bars.
 
 ## Build
 
@@ -41,10 +42,13 @@ amlburn devices
 amlburn reboot
 
 # Burn (defaults: erase flash, erase bootloader, no reboot)
-# Progress is streamed to the terminal.
+# Uses the live TUI when stdout is a terminal.
 amlburn burn -p aml_upgrade_package.img
 
-# Optional full-screen TUI
+# Plain ASCII output instead of the TUI (scripts, serial consoles)
+amlburn burn -p aml_upgrade_package.img --plain
+
+# Explicit TUI (default when stdout is a TTY)
 amlburn burn -p aml_upgrade_package.img --tui
 
 # Start the tool first, then plug in the device
@@ -69,8 +73,8 @@ Options:
 | `-e, --erase-flash <0\|1>` | `oem disk_initial 1` / whole-flash erase (default 1) |
 | `-b, --erase-bootloader <0\|1>` | Restart through ROM USB before writing (default 1) |
 | `-k, --password-key <PATH>` | Reserved; v1 rejects encrypted/password packages |
-| `--plain` | Streaming terminal output (default; kept for compatibility) |
-| `--tui` | Use the full-screen terminal UI |
+| `--plain` | Use plain streaming ASCII output instead of the TUI |
+| `--tui` | Use the full-screen TUI (default when stdout is a TTY) |
 | `--verbose` | Protocol-level messages |
 | `--trace <PATH>` | JSONL USB trace (length + SHA1 + head/tail) |
 | `--dry-run` | Run ROM/BL2/BL2E handshake, stop before erase/write |
@@ -84,6 +88,20 @@ Use `--wait-device` when you want to start the tool first and plug the device
 in afterwards. Ctrl-C exits immediately while waiting for a device or during
 the ROM/BL2 handshake; during actual partition writes it requires a second
 Ctrl-C.
+
+## Output
+
+On a terminal, `amlburn burn` uses the full-screen TUI. It shows:
+
+- a stage grid with pending/running/completed stages
+- an overall progress gauge
+- current partition progress, speed and ETA
+- a partition table with format and status
+- a recent-log panel
+
+Use `--plain` to disable the TUI and get compact ASCII output. Output is
+automatically plain when stdout is not a terminal (for example when piping to a
+file or running under a service manager).
 
 ## Burn flow
 
